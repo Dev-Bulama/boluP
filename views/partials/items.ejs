@@ -1,0 +1,1 @@
+<table class="ratetable"><thead class="sr"><tr><th><%= t('inv.item', 'Item') %></th><th><%= t('inv.amount', 'Amount') %></th></tr></thead><tbody><% for (const x of rows) { %><tr><td><%= x.description %><% if (x.quantity > 1) { %> <span class="mute">x <%= x.quantity %></span><% } %></td><td class="price"><%= money(x.total, cur) %></td></tr><% } %></tbody></table>

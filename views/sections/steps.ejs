@@ -1,0 +1,1 @@
+<section class="sec tone-<%= d.tone %>"><div class="wrap"><%- include('/partials/head', { h: d }) %><ol class="stair"><% for (const i of d.items || []) { %><li><h3><%= i.title %></h3><p><%= i.body %></p></li><% } %></ol><% if (d.cta_label) { %><div class="after"><%- include('/partials/btns', { o: d }) %></div><% } %></div></section>

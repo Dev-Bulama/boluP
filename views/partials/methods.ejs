@@ -1,0 +1,1 @@
+<fieldset><legend><%= t('pay.how', 'How would you like to pay?') %></legend><% methods.forEach((m, i) => { const [k, l] = Array.isArray(m) ? m : [m.key, m.label]; %><label class="addon"><input type="radio" name="method" value="<%= k %>"<%= i === 0 ? ' checked' : '' %>><span><strong><%= l %></strong></span></label><% }) %></fieldset>

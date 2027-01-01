@@ -1,0 +1,1 @@
+<section class="sec tone-<%= d.tone %>"><div class="wrap"><%- include('/partials/head', { h: d }) %><% for (const g of d.groups) { %><div class="group" id="<%= g.slug %>"><h3><%= g.name %></h3><p><%= g.summary %></p><ul class="rows"><% for (const x of g.services) { %><%- include('/partials/row-service', { x }) %><% } %></ul></div><% } %></div></section>

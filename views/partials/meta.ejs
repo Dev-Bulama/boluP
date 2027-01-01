@@ -1,0 +1,14 @@
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<% const suffix = s.seo_suffix || s.brand_name; const full = page.title === s.home_title || (page.slug === 'home') ? page.title : `${page.title} | ${suffix}`; const desc = strip(page.description || s.seo_description || '').slice(0, 300); const canonical = config.appUrl + base + (path === '/' ? '/' : path); const social = page.seoImage ? new URL(page.seoImage.url, config.appUrl).href : `${config.appUrl}${base}/brand/social.png`; %>
+<title><%= full %></title><meta name="description" content="<%= desc %>"><meta name="csrf" content="<%= csrf %>">
+<% if (page.noindex || s.seo_hide_site) { %><meta name="robots" content="noindex, nofollow"><% } %><link rel="canonical" href="<%= canonical %>">
+<meta property="og:site_name" content="<%= s.brand_name %>"><meta property="og:type" content="website"><meta property="og:title" content="<%= full %>"><meta property="og:description" content="<%= desc %>"><meta property="og:url" content="<%= canonical %>"><meta property="og:image" content="<%= social %>"><meta name="twitter:card" content="summary_large_image">
+<% if (s.google_verification) { %><meta name="google-site-verification" content="<%= s.google_verification %>"><% } %>
+<link rel="icon" href="<%= url('/brand/favicon.svg') %>" type="image/svg+xml"><link rel="icon" href="<%= url('/favicon.ico') %>" sizes="32x32"><link rel="apple-touch-icon" href="<%= url('/brand/touch-180.png') %>"><link rel="manifest" href="<%= url('/manifest.webmanifest') %>"><meta name="theme-color" content="#0B0B0C">
+<link rel="alternate" type="application/rss+xml" title="Journal" href="<%= url('/feed.xml') %>">
+<link rel="preload" href="<%= url('/fonts/league-latin.woff2') %>" as="font" type="font/woff2" crossorigin><link rel="preload" href="<%= url('/fonts/hanken-latin.woff2') %>" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="<%= asset('site.css') %>">
+<% const col = Object.entries(s.colours || {}).filter(([, v]) => /^#[0-9a-f]{6}$/i.test(v)); if (col.length) { %><style nonce="<%= nonce %>">:root{<%- col.map(([k, v]) => `--${k}:${v}`).join(';') %>}</style><% } %>
+<% for (const c of preload()) { %><link rel="modulepreload" href="<%= url('/build/' + c) %>" nonce="<%= nonce %>"><% } %><script type="module" src="<%= asset('main.js') %>" nonce="<%= nonce %>"></script>
+<% for (const x of page.schema || []) { %><script type="application/ld+json"><%- JSON.stringify(x).replace(/</g, '\\u003c') %></script><% } %>
+<% if (s.turnstile_site && (page.sections || []).some((x) => x.type === 'contact')) { %><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async nonce="<%= nonce %>"></script><% } %>

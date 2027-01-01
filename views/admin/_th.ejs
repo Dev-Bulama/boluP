@@ -1,0 +1,1 @@
+<th scope="col"<% if (sort[0] === c) { %> aria-sort="<%= sort[1] === 'asc' ? 'ascending' : 'descending' %>"<% } %>><a href="?<%= new URLSearchParams({ ...query, sort: c, dir: sort[0] === c && sort[1] === 'asc' ? 'desc' : 'asc', page: 1 }) %>"><%= l %></a></th>

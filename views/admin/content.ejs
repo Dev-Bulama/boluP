@@ -1,0 +1,1 @@
+<div class="a-head"><h1>All content</h1></div><ul class="a-cards"><% for (const [k, x] of Object.entries(resources)) { if (can(user, x.perm)) { %><li><a href="<%= url('/admin/content/' + k) %>"><strong><%= x.label %></strong></a></li><% } } %></ul>

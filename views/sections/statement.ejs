@@ -1,0 +1,1 @@
+<section class="sec statement tone-<%= d.tone %>"><div class="wrap g8"><h2 class="big"><%= d.text %></h2><% if (d.body || d.cta_label) { %><div class="more"><div class="prose"><%- rich(d.body) %></div><%- include('/partials/btns', { o: d }) %></div><% } %></div></section>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-base="<%= base %>"<% if (config.production) { %> data-sw="1"<% } %>>
+<head><%- include('/partials/meta') %></head>
+<% const allScripts = scripts || []; const chatOn = allScripts.some((x) => x.type === 'chatbot'); %>
+<body class="<%= page.bodyClass %><%= chatOn ? ' has-chat' : '' %>" data-layout="<%= page.preview ? 'preview' : 'site' %>" data-scripts="<%= allScripts.map((x) => x.id + ':' + new Date(x.updated_at).getTime()).join(',') %>">
+<a class="skip" href="#main"><%= t('skip', 'Skip to content') %></a>
+<% if (page.preview) { %><p class="preview-bar">Draft preview. Visitors cannot see this yet.</p><% } %>
+<% if (s.announcement) { %><p class="bar"><% if (s.announcement_url) { %><a href="<%= url(s.announcement_url) %>"><%= s.announcement %></a><% } else { %><%= s.announcement %><% } %></p><% } %>
+<%- include('/partials/header') %>
+<main id="main" tabindex="-1"><% if (flash) { %><p class="flash<%= flash.kind === 'error' ? ' is-error' : '' %>" role="status"><%= flash.message %></p><% } %>
+<%- body %></main>
+<%- include('/partials/footer') %>
+<div id="mini" role="region" aria-label="<%= t('player.region', 'Audio player') %>" hidden><button class="round" type="button" data-mini-play aria-label="Play"><span class="pl"><%- icon('play', 20) %></span><span class="pa"><%- icon('pause', 20) %></span></button><a data-mini-title href="#"></a><input type="range" min="0" max="1000" value="0" data-mini-seek aria-label="<%= t('player.seek', 'Position') %>"><span class="num" data-mini-time>0:00</span><button class="ib" type="button" data-mini-close aria-label="<%= t('player.close', 'Close player') %>"><%- icon('close') %></button></div>
+<% if (s.whatsapp && s.whatsapp_button) { %><a class="wa" href="https://wa.me/<%= String(s.whatsapp).replace(/\D/g, '') %>" aria-label="<%= t('whatsapp', 'Chat on WhatsApp') %>"><%- icon('whatsapp', 28) %></a><% } %>
+<% if (allScripts.length) { %><%- include('/partials/cookies') %><% } %>
+<% for (const x of allScripts) { %><template data-script="<%= x.id %>" data-consent="<%= x.consent %>" data-device="<%= x.device %>" data-place="<%= x.placement %>"><%- x.code %></template>
+<% } %><div id="panels" class="panels" aria-hidden="true"><% for (let i = 0; i < 8; i++) { %><i></i><% } %></div>
+<div id="live" class="sr" aria-live="polite"></div>
+</body></html>

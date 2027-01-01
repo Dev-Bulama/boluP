@@ -1,0 +1,1 @@
+<%- include('/partials/auth', { title: t('link.title', 'Sign in by email'), lead: t('link.lead', 'We will send you a link that signs you in once.'), action: '/account/link', inputs: [['email', t('form.email', 'Email'), 'email', 'email', values.email]], button: t('forgot.send', 'Send the link'), links: [['/account/login', t('link.password', 'Use my password instead')]] }) %>

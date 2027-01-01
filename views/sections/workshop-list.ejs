@@ -1,0 +1,1 @@
+<section class="sec tone-<%= d.tone %>"><div class="wrap"><%- include('/partials/head', { h: d }) %><ul class="tiles wide" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr))"><% for (const x of d.workshops) { %><%- include('/partials/tile-workshop', { x }) %><% } %></ul></div></section>

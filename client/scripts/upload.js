@@ -1,0 +1,11 @@
+import { base, csrf, api, el } from './dom.js';
+// Sends a file in pieces and picks up where it left off after a dropped connection.
+export async function upload(file, { owner_type, owner_id, key = '', progress }) {
+  const u = await api('/api/uploads', { body: { owner_type, owner_id, key, filename: file.name, size: file.size } }); let offset = 0; let tries = 0;
+  while (offset < file.size) { try { const r = await fetch(`${base}/api/uploads/${u.uuid}?offset=${offset}&key=${encodeURIComponent(key)}`, { method: 'PUT', headers: { 'X-CSRF-Token': csrf(), 'Content-Type': 'application/octet-stream' }, body: file.slice(offset, offset + u.chunk) }); const d = await r.json().catch(() => ({})); if (r.status === 422 || r.status === 404) throw Object.assign(new Error(d.error), { final: true }); if (!r.ok) throw new Error(d.error || 'The connection dropped.'); offset = d.received; tries = 0; progress?.(offset / file.size); if (d.status === 'ready') return { ...d, uuid: u.uuid }; } catch (e) { if (e.final || ++tries > 6) throw e; await new Promise((ok) => setTimeout(ok, 800 * 2 ** tries)); } }
+  return { uuid: u.uuid };
+}
+export function initUploader(root, opts = {}) {
+  const input = root.querySelector('input[type=file]'); const list = root.querySelector('[data-files]'); const done = []; const send = async (files) => { for (const f of files) { const bar = el('progress', { max: 1, value: 0, 'aria-label': `Uploading ${f.name}` }); const state = el('span', { class: 'mute' }, 'Uploading'); const li = el('li', {}, el('span', {}, f.name), bar, state); list.append(li); try { const r = await upload(f, { owner_type: root.dataset.owner, owner_id: root.dataset.ownerId, key: opts.key?.() ?? root.dataset.key, progress: (p) => { bar.value = p; } }); bar.remove(); state.textContent = 'Uploaded'; done.push(r); root.dispatchEvent(new CustomEvent('uploaded', { detail: r, bubbles: true })); } catch (e) { bar.remove(); state.textContent = e.message; state.className = 'error'; } } input.value = ''; };
+  input.addEventListener('change', () => send([...input.files])); for (const ev of ['dragover', 'dragleave', 'drop']) root.addEventListener(ev, (e) => { e.preventDefault(); root.classList.toggle('is-over', ev === 'dragover'); if (ev === 'drop') send([...e.dataTransfer.files]); }); return { done };
+}

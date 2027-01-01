@@ -1,0 +1,1 @@
+<section class="sec tone-<%= d.tone %>"><div class="wrap"><%- include('/partials/head', { h: d }) %><ul class="tiles three"><% for (const r of d.rows) { %><li class="tile"><% if (r.image) { %><%- picture(r.image, { sizes: '(min-width:900px) 33vw, 100vw' }) %><% } %><h3><%= r.name %></h3><p class="mute"><%= r.role %></p><p><%= r.bio %></p></li><% } %></ul></div></section>

@@ -1,0 +1,1 @@
+<section class="sec tone-<%= d.tone %>"><div class="wrap side-by"><%- include('/partials/head', { h: d }) %><div class="acc body"><% for (const i of d.items || []) { %><details><summary><%= i.title %></summary><div class="prose"><%- rich(i.body) %></div></details><% } %></div></div></section>

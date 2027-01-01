@@ -1,0 +1,1 @@
+<section class="sec tone-<%= d.tone %>"><div class="wrap"><%- include('/partials/head', { h: d }) %><ul class="ways"><% for (const i of d.items || []) { %><li><a href="<%= url(i.url) %>"><strong><%= i.title %></strong><span><%= i.body %></span><span><%= i.label %> <%- icon('arrow') %></span></a></li><% } %></ul></div></section>

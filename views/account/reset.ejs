@@ -1,0 +1,1 @@
+<%- include('/partials/auth', { title: t('reset.title', 'Choose a new password'), action: '/account/reset', inputs: [['password', t('reset.new', 'New password'), 'password', 'new-password']], extra: `<input type="hidden" name="t" value="${esc(token)}">`, button: t('reset.save', 'Save password') }) %>

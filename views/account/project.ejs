@@ -1,0 +1,1 @@
+<section class="sec tone-ivory"><div class="wrap"><%- include('/partials/crumbs', { trail: [[t('account', 'Your account'), '/account']] }) %><h1 class="plain-h"><%= p.title %></h1><p class="mute" style="margin-bottom:1.5rem"><%= p.ref %><% if (p.due_on) { %>, due <%= day(p.due_on) %><% } %></p><%- include('/partials/project-body') %></div></section>

@@ -4,7 +4,7 @@ const db = require('../db'); const config = require('../config'); const { hmac, 
 exports.nonce = (req, res, next) => { res.locals.nonce = crypto.randomBytes(18).toString('base64'); next(); };
 exports.headers = helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false, crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' }, referrerPolicy: { policy: 'strict-origin-when-cross-origin' }, hsts: config.production ? { maxAge: 15552000, includeSubDomains: false } : false });
 
-const EMBEDS = ['https://open.spotify.com', 'https://embed.music.apple.com', 'https://w.soundcloud.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https://www.openstreetmap.org', 'https://audiomack.com', 'https://bandcamp.com'];
+const EMBEDS = ['https://challenges.cloudflare.com', 'https://open.spotify.com', 'https://embed.music.apple.com', 'https://w.soundcloud.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https://www.openstreetmap.org', 'https://audiomack.com', 'https://bandcamp.com'];
 // The policy is assembled per request; approved scripts contribute only the domains written on their record.
 exports.policy = (nonce, extra = {}, reportTo) => {
   const add = (k) => (extra[k] || []).join(' ');

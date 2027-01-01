@@ -28,11 +28,12 @@ exports.locals = async (req, res, next) => {
       return `<picture class="${cls}">${src}<img src="${m.url}" alt="${u.escape(alt ?? m.alt)}" ${m.width ? `width="${m.width}" height="${m.height}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" style="object-position:${m.focal_x}% ${m.focal_y}%"></picture>`;
     },
   });
+  L.logo = s.logo_media ? (await require('../services/media').byIds([s.logo_media]))[s.logo_media]?.url || url('/brand/logo.svg') : url('/brand/logo.svg');
   const menu = await menus(); L.menu = menu;
   L.cartCount = 0; if (req.cookies['bolupona.cart']) { const [r] = await db('cart_items').join('carts', 'carts.id', 'cart_items.cart_id').where('carts.token', req.cookies['bolupona.cart']).count('* as n'); L.cartCount = Number(r.n); }
   L.flash = req.session?.flash; if (L.flash) delete req.session.flash;
   // Page body first, then the layout around it, so a page can set the title and head extras.
-  res.page = async (view, data = {}) => { const page = { title: '', description: '', schema: [], bodyClass: '', ...data }; const all = { ...req.app.locals, ...L, page, ...data }; const body = await render(view, all); res.type('html').send(await render(`layouts/${data.layout || 'site'}`, { ...all, body })); };
+  res.page = async (view, data = {}) => { const page = { title: '', description: '', schema: [], bodyClass: '', ...data }; const all = { ...req.app.locals, ...L, ...data, page }; const body = await render(view, all); res.type('html').send(await render(`layouts/${data.layout || 'site'}`, { ...all, body })); };
   res.flash = (message, kind = 'ok') => { req.session.flash = { message, kind }; };
   next();
 };

@@ -1,0 +1,1 @@
+<section class="hero"><div class="wrap top"><h1><% for (const l of String(d.heading || '').split(/(?<=[.!?])\s+/)) { %><span><%= l %></span><% } %></h1><div class="say"><p><%= d.intro %></p><%- include('/partials/btns', { o: d }) %></div></div><%- include('/partials/piano', { letters: 'BOLUPONA', from: 60, to: 72, prompt: d.prompt, view: 'hero' }) %></section>

@@ -1,0 +1,1 @@
+<section class="sec tone-<%= d.tone %>"><div class="wrap"><%- include('/partials/head', { h: d }) %><div class="gal"><% for (const r of d.rows) { if (r.image) { %><figure><%- picture(r.image, { sizes: '(min-width:800px) 33vw, 100vw' }) %><figcaption class="mute" style="padding-top:.5rem"><%= r.caption %></figcaption></figure><% } } %></div></div></section>

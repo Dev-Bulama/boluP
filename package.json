@@ -60,7 +60,6 @@
     "@tiptap/starter-kit": "^3.35.4",
     "archiver": "^8.0.0",
     "esbuild": "^0.28.2",
-    "gsap": "^3.15.1",
     "lighthouse": "^13.9.1",
     "subset-font": "^2.10.0",
     "three": "^0.188.0"

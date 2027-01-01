@@ -1,0 +1,1 @@
+<% const o = locals.o || {}; if (o.cta_label && o.cta_url) { %><div class="btns"><a class="btn" href="<%= url(o.cta_url) %>"><%= o.cta_label %></a><% if (o.cta2_label && o.cta2_url) { %><a class="btn alt" href="<%= url(o.cta2_url) %>"><%= o.cta2_label %></a><% } %></div><% } %>
