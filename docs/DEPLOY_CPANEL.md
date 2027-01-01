@@ -158,6 +158,25 @@ export PATH=$(ls -d /opt/cpanel/ea-nodejs*/bin | sort -V | tail -1):$PATH; cd ~/
 - For the cron job, replace `~/nodevenv/bolupona/22/bin/node` with the full path that `command -v node` prints.
 - `touch tmp/restart.txt` restarts the app here too.
 
+### No Node.js in Terminal
+If Terminal says `node: command not found` and the host will not install it, put the official Node.js 22 in your own folder. It needs a 64-bit Intel or AMD server with glibc 2.28 or newer.
+
+```bash
+cd ~ && f=$(curl -fsSL https://nodejs.org/dist/latest-v22.x/SHASUMS256.txt | grep 'linux-x64.tar.gz$' | awk '{print $2}') && curl -fLO https://nodejs.org/dist/latest-v22.x/$f && curl -fsSL https://nodejs.org/dist/latest-v22.x/SHASUMS256.txt | grep " $f\$" | sha256sum -c - && mkdir -p ~/node22 && tar -xzf $f -C ~/node22 --strip-components=1 && rm $f && ~/node22/bin/node -v
+```
+
+```bash
+export PATH=~/node22/bin:$PATH; cd ~/bolupona
+```
+
+After `npm run setup`, tell the web server to use the same copy. This only works where the host runs Passenger and allows the setting in `.htaccess`. Change `public_html` if your domain uses another folder.
+
+```bash
+cd ~/public_html && { [ -f .htaccess ] && cp -p .htaccess ".htaccess.before-node-$(date +%s)" || touch .htaccess; } && { grep -q PassengerNodejs .htaccess || printf '\n<IfModule mod_passenger.c>\n  PassengerNodejs %s/node22/bin/node\n</IfModule>\n' "$HOME" >> .htaccess; } && tail -4 .htaccess && touch ~/bolupona/tmp/restart.txt
+```
+
+If the site then shows a 500 error, remove those three lines and ask the host to install `ea-nodejs22`. This copy does not update itself: repeat the download now and then for security fixes.
+
 ## No Terminal at all
 Use the ZIP. In **Setup Node.js App** press **Run NPM Install**, then copy `.env.example` to `.env` in File Manager and fill it in, with a `SETUP_TOKEN` of 16 or more characters and a long random `APP_SECRET`. Restart, open `https://bolupona.com/setup`, and enter the token. That page closes itself for good once it has finished.
 
