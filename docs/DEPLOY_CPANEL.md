@@ -79,6 +79,14 @@ It sends reminders and queued email, releases unpaid bookings, publishes schedul
 **cPanel > SSL/TLS Status > Run AutoSSL.** Then **Domains** > switch on **Force HTTPS Redirect**. Signing in needs HTTPS.
 
 ## 9. Email
+Create a mailbox in **Email Accounts**, then run this. It finds the mail server, tests the password and sends a test message before it saves anything.
+
+```bash
+npm run email
+```
+
+Or do it by hand:
+
 Create a mailbox such as `hello@bolupona.com` in **Email Accounts**. In the site admin open **Settings > Email server** and enter: host `mail.bolupona.com`, port `465`, the full address as user, and its password. Send the test message. In **cPanel > Email Deliverability** repair any SPF or DKIM warning, or messages may land in spam. Until email is set up, messages wait in a queue; they are not lost.
 
 ## 10. Payments
@@ -98,6 +106,21 @@ Work through [CONTENT_TO_CONFIRM.md](CONTENT_TO_CONFIRM.md). Prices, services an
 ---
 
 ## Update the site
+One command updates the site. It makes a backup when the update touches the database, and goes back to the previous version if the new one does not start.
+
+```bash
+bash ~/bolupona/scripts/deploy.sh
+```
+
+To have the server do this by itself every 5 minutes, whenever something new is on GitHub:
+
+```bash
+bash ~/bolupona/scripts/deploy.sh auto-on
+```
+
+It also adds the site's other cron jobs if they are missing, and leaves your own alone. Switch it off with `auto-off`. The history is in `tmp/deploy.log`. With this on, anyone who can push to the branch can change the live site, so protect the GitHub account with two-step sign-in.
+
+### By hand
 Make a backup first in **Admin > Backup**. Then:
 
 ```bash
@@ -142,6 +165,7 @@ To restore, open **phpMyAdmin**, choose the database, press **Import** and selec
 | "npm install" stops with "Killed" | The account ran out of memory. Stop the app, run it again, or ask your host for 1 GB. |
 | "npm install" stops with "EMFILE: too many open files" | The host allows few open files. Use `npm install --omit=dev --maxsockets=1`, and repeat it if needed. |
 | The app starts only when the host attaches it | Some hosts need `APP_EXPORT_ONLY=true` in `.env`. Use it only if support tells you that the app must not listen by itself. |
+| Nobody can sign in to the admin | In Terminal: `npm run admin:password`. It prints a new one-time password for the Owner. |
 | Emails do not arrive | Admin > Settings > Email server > test. Then check that cron runs, and Email Deliverability. |
 | A change does not appear | `touch ~/bolupona/tmp/restart.txt` |
 

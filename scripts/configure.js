@@ -1,10 +1,7 @@
 // Writes the .env file by asking a few questions. Passwords for the site itself are generated here, and the database is tested before anything is saved.
 //   npm run configure
-const fs = require('fs'); const path = require('path'); const crypto = require('crypto'); const readline = require('readline'); const mysql = require('mysql2/promise'); const root = path.join(__dirname, '..'); const file = path.join(root, '.env');
-const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: !!process.stdin.isTTY }); const lines = []; const waiting = []; let ended = false; let hide = false; const write = rl._writeToOutput?.bind(rl); if (write) rl._writeToOutput = (s) => write(hide && !/[\r\n]/.test(s) ? '' : s);
-rl.on('line', (l) => (waiting.length ? waiting.shift()(l) : lines.push(l))); rl.on('close', () => { ended = true; waiting.splice(0).forEach((f) => f(null)); });
-const ask = async (q, def = '', secret = false) => { process.stdout.write(`${q}${def ? ` [${def}]` : ''}: `); hide = secret; const a = lines.length ? lines.shift() : ended ? null : await new Promise((ok) => waiting.push(ok)); hide = false; if (secret) process.stdout.write('\n'); if (a === null) throw new Error('Stopped. Nothing was saved.'); return a.trim() || def; };
-const until = async (q, def, ok, why, secret) => { for (;;) { const a = await ask(q, def, secret); if (ok(a)) return a; console.log(`  ${why}`); } };
+const fs = require('fs'); const path = require('path'); const crypto = require('crypto'); const mysql = require('mysql2/promise'); const root = path.join(__dirname, '..'); const file = path.join(root, '.env');
+const { until, close } = require('./lib/ask');
 const quote = (v) => { for (const q of ["'", '"', '`']) if (!v.includes(q) && !(q === '"' && v.includes('\\'))) return q + v + q; throw new Error('That password mixes every kind of quote mark. Choose another in cPanel.'); };
 const SOCKETS = ['/var/lib/mysql/mysql.sock', '/tmp/mysql.sock', '/run/mysqld/mysqld.sock', '/var/run/mysqld/mysqld.sock'];
 // Some cPanel servers only accept the local socket, so that is tried when the normal address is refused.
@@ -19,4 +16,4 @@ const connect = async (d) => { let first; for (const o of [{ host: '127.0.0.1' }
   const row = { NODE_ENV: 'production', APP_URL: u.origin, BASE_PATH: u.pathname === '/' ? '' : u.pathname, TRUST_PROXY: '1', APP_EXPORT_ONLY: 'false', DB_HOST: how.host || 'localhost', DB_SOCKET: how.socketPath || '', DB_PORT: '3306', DB_NAME: d.database, DB_USER: d.user, DB_PASSWORD: d.password, DB_POOL: '5', APP_SECRET: hex(48), STORAGE_DIR: path.resolve(storage), ADMIN_EMAIL: email, ADMIN_PASSWORD: password, CRON_TOKEN: hex(24), SETUP_TOKEN: '' };
   fs.mkdirSync(path.resolve(storage), { recursive: true, mode: 0o750 }); fs.writeFileSync(file, `# Written by npm run configure. Keep this file private.\n${Object.entries(row).map(([k, v]) => `${k}=${v ? quote(v) : ''}`).join('\n')}\n`, { mode: 0o600 }); fs.chmodSync(file, 0o600);
   console.log(`\nSaved .env\n\nYour first sign-in, used once:\n  ${u.origin}${row.BASE_PATH}/admin/login\n  ${email}\n  ${password}\n\nNext: npm run setup`);
-})().catch((e) => { console.error(`\n${e.message}`); process.exitCode = 1; }).finally(() => rl.close());
+})().catch((e) => { console.error(`\n${e.message}`); process.exitCode = 1; }).finally(close);

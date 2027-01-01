@@ -12,6 +12,8 @@
     "dev": "node --watch app.js",
     "build": "node scripts/build.js",
     "configure": "node scripts/configure.js",
+    "email": "node scripts/email.js",
+    "admin:password": "node scripts/admin-password.js",
     "migrate": "node scripts/migrate.js",
     "seed": "node scripts/seed.js",
     "seed:demo": "node scripts/seed-demo.js",
