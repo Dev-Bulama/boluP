@@ -140,6 +140,7 @@ To restore, open **phpMyAdmin**, choose the database, press **Import** and selec
 | The old website still shows | Rename `index.html` or `index.php` in `public_html`. |
 | You sign in and land back on the sign-in page | The site must be opened with `https://`. Repeat step 8. |
 | "npm install" stops with "Killed" | The account ran out of memory. Stop the app, run it again, or ask your host for 1 GB. |
+| "npm install" stops with "EMFILE: too many open files" | The host allows few open files. Use `npm install --omit=dev --maxsockets=1`, and repeat it if needed. |
 | The app starts only when the host attaches it | Some hosts need `APP_EXPORT_ONLY=true` in `.env`. Use it only if support tells you that the app must not listen by itself. |
 | Emails do not arrive | Admin > Settings > Email server > test. Then check that cron runs, and Email Deliverability. |
 | A change does not appear | `touch ~/bolupona/tmp/restart.txt` |
