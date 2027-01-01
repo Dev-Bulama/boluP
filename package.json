@@ -11,6 +11,7 @@
     "start": "node app.js",
     "dev": "node --watch app.js",
     "build": "node scripts/build.js",
+    "configure": "node scripts/configure.js",
     "migrate": "node scripts/migrate.js",
     "seed": "node scripts/seed.js",
     "seed:demo": "node scripts/seed-demo.js",

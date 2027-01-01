@@ -4,7 +4,7 @@
 // With a spare EMPTY database in VERIFY_DB_NAME (its name must contain "test"), it also runs the real setup and opens the home page.
 const fs = require('fs'); const os = require('os'); const path = require('path'); const net = require('net'); const { execFileSync, spawn } = require('child_process');
 const root = path.join(__dirname, '..'); const out = path.join(root, 'release/bolupona-cpanel.zip');
-const KEEP = ['app.js', 'package.json', 'package-lock.json', '.env.example', 'README.md', 'server', 'views', 'public', 'brand', 'docs/DEPLOY_CPANEL.md', 'docs/LICENSES.md', 'docs/CONTENT_TO_CONFIRM.md']; const SCRIPTS = ['migrate.js', 'seed.js', 'cron.js', 'generate-store-files.js', 'lib'];
+const KEEP = ['app.js', 'package.json', 'package-lock.json', '.env.example', 'README.md', 'server', 'views', 'public', 'brand', 'docs/DEPLOY_CPANEL.md', 'docs/LICENSES.md', 'docs/CONTENT_TO_CONFIRM.md']; const SCRIPTS = ['configure.js', 'migrate.js', 'seed.js', 'cron.js', 'generate-store-files.js', 'lib'];
 const freePort = () => new Promise((ok) => { const s = net.createServer().listen(0, () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 (async () => {
   if (!fs.existsSync(path.join(root, 'node_modules/esbuild'))) throw new Error('Run "npm install" first: the build tools are needed here, though not on the server.'); execFileSync(process.execPath, ['scripts/build.js'], { cwd: root, stdio: 'inherit' });

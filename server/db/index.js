@@ -1,7 +1,7 @@
 const path = require('path'); const knex = require('knex'); const config = require('../config');
 const db = knex({
   client: 'mysql2',
-  connection: { host: config.db.host, port: config.db.port, database: config.db.database, user: config.db.user, password: config.db.password, charset: 'utf8mb4', timezone: 'Z', decimalNumbers: true },
+  connection: { ...(config.db.socket ? { socketPath: config.db.socket } : { host: config.db.host, port: config.db.port }), database: config.db.database, user: config.db.user, password: config.db.password, charset: 'utf8mb4', timezone: 'Z', decimalNumbers: true },
   pool: { min: 0, max: config.db.pool },
   acquireConnectionTimeout: 15000,
   migrations: { directory: path.join(__dirname, 'migrations'), tableName: 'migrations' },
