@@ -10,6 +10,7 @@ export const json = (id, r = document) => { try { return JSON.parse($(id, r)?.te
 // Runs when something nears the viewport, and returns a stop function.
 export const whenNear = (node, f, margin = '300px') => { const o = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); f(); } }, { rootMargin: margin }); o.observe(node); return () => o.disconnect(); };
 export const cleanups = new Set(); export const cleanup = (f) => cleanups.add(f);
-export const canWebGL = () => { try { const c = document.createElement('canvas'); const g = c.getContext('webgl2'); if (!g) return false; g.getExtension('WEBGL_lose_context')?.loseContext(); return true; } catch { return false; } };
+// Without graphics hardware a 3D scene would stutter, so those devices keep the flat version.
+export const canWebGL = () => { try { const c = document.createElement('canvas'); const g = c.getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!g) return false; const i = g.getExtension('WEBGL_debug_renderer_info'); const name = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return !/swiftshader|llvmpipe|software|basic render/i.test(name); } catch { return false; } };
 export const strong = () => (navigator.deviceMemory || 8) >= 4 && (navigator.hardwareConcurrency || 8) >= 4 && !navigator.connection?.saveData;
-export const force3d = () => document.documentElement.dataset.force3d === '1' || /[?&]3d=1/.test(location.search);
+export const force3d = () => document.documentElement.dataset.force3d === '1' || /[?&]3d=1/.test(location.search) || (() => { try { return sessionStorage.force3d === '1'; } catch { return false; } })();
