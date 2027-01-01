@@ -183,6 +183,24 @@ cd ~/bolupona && bash scripts/go-live.sh
 
 To return to the old site: `bash scripts/go-live.sh undo`. If it says there is nothing to put back, the old files never moved: switch the app off in Application Manager instead.
 
+### The host will not install Passenger
+This way needs nothing from the host except ordinary PHP. BOLUPONA runs in the background of your own account, and a small PHP file passes visitors to it through a private connection. It is tested before the switch, and the old site comes back if the test fails. Other websites inside `public_html` are left alone.
+
+```bash
+cd ~/bolupona && bash scripts/go-live.sh direct
+```
+
+Then add the cron job it prints, every minute. It restarts the site if the server stops it:
+
+```bash
+bash ~/bolupona/scripts/keep-running.sh >/dev/null 2>&1
+```
+
+- Check your host's terms first: some do not allow programs that stay running, and may stop them.
+- To restart the site: `touch tmp/restart.txt`, then wait a minute.
+- To go back to the old site: `bash scripts/go-live.sh undo`.
+- If the page often says "BOLUPONA is starting", the host is stopping the app. Move the site to a server that supports Node.js.
+
 ## No Terminal at all
 Use the ZIP. In **Setup Node.js App** press **Run NPM Install**, then copy `.env.example` to `.env` in File Manager and fill it in, with a `SETUP_TOKEN` of 16 or more characters and a long random `APP_SECRET`. Restart, open `https://bolupona.com/setup`, and enter the token. That page closes itself for good once it has finished.
 
