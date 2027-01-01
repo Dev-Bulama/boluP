@@ -5,7 +5,8 @@
 | Own CSRF token (HMAC, double submit) | The usual package is no longer maintained, and this is a few lines that are easy to test. |
 | Sessions and rate limits in MySQL | Shared hosting has no Redis, and the app may run as several processes. |
 | No dotenv package | Node 22 reads `.env` itself. |
-| Real HTML keys under the 3D piano | The piano works for touch, mouse, computer keys and screen readers even when 3D is not available. |
+| A mixing desk, not a piano, on the home page | The owner is a sound engineer and wants to be seen as one. Musician pictures and wording were replaced in migration 002. |
+| Real HTML controls under the 3D desk | The desk works for touch, mouse, computer keys and screen readers even when 3D is not available. |
 | 3D is skipped without graphics hardware, or on low-memory and data-saving devices | It would stutter. Those visitors get the flat keyboard, which plays the same. Add `?3d=1` to force it. |
 | All instrument sounds are synthesised in the browser | No sample licences and almost nothing to download. |
 | Animation without GSAP | The movements needed are short; CSS and a small spring do them for a fraction of the size. |

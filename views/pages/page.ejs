@@ -1,1 +1,1 @@
-<% if (!sections.some((x) => ['hero-piano', 'page-header'].includes(x.type))) { %><h1 class="sr"><%= title %></h1><% } %><% for (const x of sections) { %><%- include('/sections/' + x.type, { d: x.d }) %><% } %>
+<% if (!sections.some((x) => ['hero-console', 'hero-piano', 'page-header'].includes(x.type))) { %><h1 class="sr"><%= title %></h1><% } %><% for (const x of sections) { %><%- include('/sections/' + x.type, { d: x.d }) %><% } %>

@@ -34,7 +34,7 @@ const svg = ({ plate = true, ring = true } = {}) => `<svg xmlns="http://www.w3.o
   await plate(192, 192, 148, '#0B0B0C', 'icon-192.png');
   await plate(512, 512, 396, '#0B0B0C', 'icon-512.png');
   await plate(600, 160, 128, '#0B0B0C', 'email-header.png');
-  const keys = Array.from({ length: 8 }, (_, i) => `<rect x="${600 + i * 76}" y="0" width="73" height="630" fill="${i < 2 ? 'url(#g)' : '#F6F4EE'}"/>`).join('') + [0, 1, 3, 4, 5].map((i) => `<rect x="${600 + (i + 1) * 76 - 24}" y="0" width="46" height="370" fill="#0B0B0C"/>`).join('');
+  const keys = [0.72, 0.84, 0.5, 0.64, 0.9, 0.42, 0.58, 0.76].map((v, i) => { const x = 612 + i * 72; const y = 560 - v * 470; return `<rect x="${x}" y="0" width="68" height="630" fill="#232427"/><rect x="${x + 22}" y="50" width="7" height="530" fill="#050506"/>${Array.from({ length: 20 }, (_, k) => `<rect x="${x + 48}" y="${562 - k * 26}" width="11" height="18" fill="${k < v * 19 ? (k > 15 ? '#ff6a4a' : '#F3AB15') : '#3a3b3f'}"/>`).join('')}<rect x="${x + 6}" y="${y - 34}" width="38" height="68" rx="5" fill="${i < 2 ? 'url(#g)' : '#8b8d93'}"/><rect x="${x + 6}" y="${y - 3}" width="38" height="6" fill="${i < 2 ? '#222324' : '#FCCB0B'}"/>`; }).join('');
   await plate(1200, 630, 420, '#0B0B0C', 'social.png', [{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#F3AB15"/><stop offset=".5" stop-color="#FCD302"/><stop offset="1" stop-color="#F3AB15"/></linearGradient></defs>${keys}</svg>`), left: 0, top: 0 }]);
   // Side-by-side proof at 960px
   const orig = await sharp(path.join(root, 'brand/bolupona-logo.png')).resize(960, 960).flatten({ background: '#fff' }).png().toBuffer();

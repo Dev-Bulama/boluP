@@ -1,8 +1,8 @@
-const db = require('../db'); const { json } = db; const settings = require('./settings'); const mail = require('./mail'); const { adapters } = require('../payments'); const { ref, token, money, httpError } = require('../utils');
+const db = require('../db'); const { json } = db; const settings = require('./settings'); const mail = require('./mail'); const { adapters, takes } = require('../payments'); const { ref, token, money, httpError } = require('../utils');
 const createInvoice = async (data, trx = db) => { const row = { ref: ref('INV'), token: token(), ...data, due_now: data.due_now ?? data.total, status: data.total ? 'unpaid' : 'paid' }; const [id] = await trx('invoices').insert(row); return { ...row, id, paid: 0 }; };
 const dueNow = (i) => { const left = Number(i.total) - Number(i.paid); return Math.max(0, Number(i.paid) < Number(i.due_now) ? Number(i.due_now) - Number(i.paid) : left); };
 const start = async (invoice, provider, { back, base }) => {
-  const s = await settings.load(); const a = adapters[provider]; const amount = dueNow(invoice); if (!a || !a.ready(s) || !a.currencies.includes(invoice.currency)) throw httpError(422, 'That payment method is not available.'); if (!amount) throw httpError(409, 'This invoice is already paid.');
+  const s = await settings.load(); const a = adapters[provider]; const amount = dueNow(invoice); if (!a || !a.ready(s) || !takes(provider, s, invoice.currency)) throw httpError(422, 'That payment method is not available.'); if (!amount) throw httpError(409, 'This invoice is already paid.');
   const payment = { ref: ref('PAY'), invoice_id: invoice.id, provider, currency: invoice.currency, amount }; const [id] = await db('payments').insert(payment); if (a.manual) return { payment: { ...payment, id } };
   const r = await a.start({ payment, invoice, back, base, s }); if (r.providerRef) await db('payments').where({ id }).update({ provider_ref: r.providerRef }); return { payment: { ...payment, id }, url: r.url };
 };

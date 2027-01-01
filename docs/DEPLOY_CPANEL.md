@@ -90,11 +90,17 @@ Or do it by hand:
 Create a mailbox such as `hello@bolupona.com` in **Email Accounts**. In the site admin open **Settings > Email server** and enter: host `mail.bolupona.com`, port `465`, the full address as user, and its password. Send the test message. In **cPanel > Email Deliverability** repair any SPF or DKIM warning, or messages may land in spam. Until email is set up, messages wait in a queue; they are not lost.
 
 ## 10. Payments
-In **Settings > Payments** switch on what you use and paste its keys. In the provider's dashboard add the webhook address:
+Run this in Terminal. It asks for bank details and keys, checks each key with the provider, and prints the webhook address to paste:
+
+```bash
+npm run payments
+```
+
+Or do it by hand in **Settings > Payments**: switch on what you use, paste its keys, save, then press **Check saved keys**. In the provider's dashboard add the webhook address:
 
 | Provider | Webhook address | Also needed |
 |---|---|---|
-| Paystack | `https://bolupona.com/webhooks/paystack` | Secret key |
+| Paystack | `https://bolupona.com/webhooks/paystack` | Secret key. Switch on US dollars only if Paystack has approved them for you |
 | Flutterwave | `https://bolupona.com/webhooks/flutterwave` | Secret key, and the secret hash you choose |
 | Stripe | `https://bolupona.com/webhooks/stripe` | Secret key, and the signing secret. Send `checkout.session.completed` |
 

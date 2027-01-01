@@ -344,7 +344,7 @@ Listen very quietly first. If you can still follow the log drum line and feel wh
 Compare with a record you admire, at the same loudness. Do not copy its low end, because it was built for a different key and a different voice. Just ask how much there is. Almost everyone mixing in a small room has too much, too low, for too long.
 
 If you want sounds that are already tuned and trimmed, our [Deep River log drums](/store/deep-river-log-drums) come in long and short sets for exactly this reason. And you can try the balance with your own hands in the [Mix Room](/mix-room): mute the bass and listen to what the drums were hiding.` },
-{ slug: 'capturing-a-choir-that-sounds-like-a-room', title: 'Capturing a choir that sounds like a room, not a wall', category: 'recording', tags: 'choir, live recording, gospel', cover: 'riser', day: '2026-11-11', excerpt: 'More microphones will not make your choir bigger. Fewer, better placed, will.', body: `
+{ slug: 'capturing-a-choir-that-sounds-like-a-room', title: 'Capturing a choir that sounds like a room, not a wall', category: 'recording', tags: 'choir, live recording, gospel', cover: 'mics', day: '2026-11-11', excerpt: 'More microphones will not make your choir bigger. Fewer, better placed, will.', body: `
 Stand in front of a good choir and two things happen at once. You hear one huge sound, and you hear people. There is a front row and a back row. Somebody on the left has a beautiful low voice. The building answers half a second later.
 
 Then you hear the recording and it is flat. Loud, bright, and flat, like a photograph of a party. What happened is usually simple: too many microphones, too close, all open at the same time.

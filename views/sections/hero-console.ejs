@@ -1,0 +1,1 @@
+<section class="hero hero-console"><div class="wrap top"><h1><% for (const l of String(d.heading || '').split(/(?<=[.!?])\s+/)) { %><span><%= l %></span><% } %></h1><div class="say"><p><%= d.intro %></p><%- include('/partials/btns', { o: d }) %></div></div><% if (d.demo) { %><%- include('/partials/console', { demo: d.demo, stems: d.stems, prompt: d.prompt }) %><% } %></section>

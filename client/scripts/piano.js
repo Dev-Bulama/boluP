@@ -4,6 +4,7 @@ import { noteOn, audio, getAnalyser, onStart } from '../audio/engine.js';
 const KEYS = { a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, ';': 16 }; const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const SECRET = [60, 62, 64, 65, 67, 69, 71, 72]; let focusPiano = null;
 export function initPiano(root) {
+  if (root.piano) return root.piano; // the Playroom and the page may both ask
   let from = Number(root.dataset.from); const to = Number(root.dataset.to); if (to - from > 12 && innerWidth < 640) { const first = to - 12; const span = 15 / 8; $$('[data-midi]', root).forEach((b) => { if (Number(b.dataset.midi) < first) return b.remove(); b.style.setProperty('--x', (parseFloat(b.style.getPropertyValue('--x')) - 7 * (100 / 15)) * span); b.style.setProperty('--w', parseFloat(b.style.getPropertyValue('--w')) * span); }); from = first; } // one playable octave on a phone, and the octave buttons reach the rest
    const buttons = new Map($$('[data-midi]', root).map((b) => [Number(b.dataset.midi), b])); const state = { voice: root.dataset.voice || 'grand', octave: 0, sustain: false, shortcuts: root.dataset.shortcuts !== '0', labels: root.dataset.labels !== '0' }; const held = new Map(); const sustained = new Set(); const subs = new Set(); let piano = null; let run = [];
   const emit = (type, midi, vel) => subs.forEach((f) => f({ type, midi, vel, t: performance.now() })); const shown = (m) => (buttons.has(m) ? m : null);

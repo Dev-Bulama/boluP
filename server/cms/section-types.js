@@ -6,11 +6,12 @@ const cta = (n = '', label = 'Button') => [{ key: `cta${n}_label`, label: `${lab
 const limit = { key: 'limit', label: 'How many to show', kind: 'number' };
 const base = [tone, heading, intro];
 module.exports = {
+  'hero-console': { label: 'Mixing desk hero', fields: [heading, intro, ...cta('', 'Main button'), ...cta('2', 'Second button'), { key: 'prompt', label: 'Hint over the desk', kind: 'text' }] },
   'hero-piano': { label: 'Piano hero', fields: [heading, intro, ...cta('', 'Main button'), ...cta('2', 'Second button'), { key: 'prompt', label: 'Piano prompt', kind: 'text' }] },
   'page-header': { label: 'Page header', fields: [tone, heading, intro, { key: 'image_media', label: 'Image (1600 x 1200 recommended)', kind: 'media', accept: 'image' }, ...cta()] },
   statement: { label: 'Large statement', fields: [tone, { key: 'text', label: 'Statement', kind: 'textarea' }, { key: 'body', label: 'Supporting text', kind: 'rich' }, ...cta()] },
   compare: { label: 'Hear the Difference player', fields: [...base, { key: 'demo', label: 'Demo (blank shows all)', kind: 'text', help: 'Web address name of one demo, for example "harmattan-lights"' }] },
-  'service-keys': { label: 'Services as piano keys', fields: [...base, { key: 'keys', label: 'Keys (eight works best)', kind: 'rows', fields: [{ key: 'label', label: 'Name', kind: 'text' }, { key: 'text', label: 'Short line', kind: 'text' }, { key: 'url', label: 'Link', kind: 'text' }] }] },
+  'service-keys': { label: 'Services as desk channels', fields: [...base, { key: 'keys', label: 'Channels (eight works best)', kind: 'rows', fields: [{ key: 'label', label: 'Name', kind: 'text' }, { key: 'text', label: 'Short line', kind: 'text' }, { key: 'url', label: 'Link', kind: 'text' }] }] },
   'service-list': { label: 'All services, grouped', fields: base },
   'service-finder': { label: 'Service finder questions', fields: base },
   steps: { label: 'Steps', fields: [...base, { key: 'items', label: 'Steps', kind: 'rows', fields: [{ key: 'title', label: 'Title', kind: 'text' }, { key: 'body', label: 'Text', kind: 'textarea' }] }, ...cta()] },

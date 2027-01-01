@@ -15,6 +15,7 @@ const loaders = {
   faq: async (d) => { const faqs = await catalog.faqs({ category: d.category || undefined, limit: Number(d.limit) || undefined }); return faqs.length ? { faqs } : null; },
   map: async () => { const s = await settings.load(); return s.map_lat && s.map_lng ? {} : null; },
   embed: async (d) => (d.url ? {} : null),
+  'hero-console': async () => { const demo = (await catalog.demos())[0]; const stems = demo ? await catalog.stems(demo.id) : []; return stems.length >= 2 && demo.finished ? { demo, stems } : { demo: null, stems: [] }; },
   interactive: async (d) => { if (d.feature !== 'mixroom' && d.feature !== 'room') return {}; const demos = await catalog.demos(); const demo = demos[0]; return demo ? { demo, demos, stems: await catalog.stems(demo.id) } : null; },
 };
 for (const k of ['equipment', 'gallery', 'team', 'testimonials', 'awards', 'press']) loaders[k] = async () => { const rows = await catalog[k](); return rows.length ? { rows } : null; };
