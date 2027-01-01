@@ -3,7 +3,7 @@
 The examples use your account name `h6k2r6v4` and `bolupona.com`. Allow about half an hour. Copy one box at a time into **cPanel > Terminal**.
 
 ## Before you start
-- In the **Software** part of cPanel you need **Setup Node.js App** with version **22** or newer. If it is missing, ask your host to switch it on.
+- In the **Software** part of cPanel you need **Setup Node.js App** with version **22** or newer. If you have **Application Manager** instead, see [that section](#if-you-have-application-manager-instead).
 - If a website already lives in `public_html`, back it up. An old `index.html` or `index.php` there can appear instead of the new site, so rename it.
 
 ## 1. Create the database
@@ -143,6 +143,20 @@ To restore, open **phpMyAdmin**, choose the database, press **Import** and selec
 | The app starts only when the host attaches it | Some hosts need `APP_EXPORT_ONLY=true` in `.env`. Use it only if support tells you that the app must not listen by itself. |
 | Emails do not arrive | Admin > Settings > Email server > test. Then check that cron runs, and Email Deliverability. |
 | A change does not appear | `touch ~/bolupona/tmp/restart.txt` |
+
+## If you have Application Manager instead
+Some hosts offer **Application Manager** in place of Setup Node.js App. Register the app with the domain `bolupona.com`, base URL `/`, path `bolupona`, environment **Production**. Steps 1, 2 and 5 to 11 stay the same, with these differences:
+
+- There is no `source ...activate` command. Each time you open Terminal, use this in its place:
+
+```bash
+export PATH=$(ls -d /opt/cpanel/ea-nodejs*/bin | sort -V | tail -1):$PATH; cd ~/bolupona && node -v
+```
+
+- It must print `v22` or newer. If not, ask the host to install `ea-nodejs22`.
+- An "ensure dependencies" error in Application Manager means the packages are missing. Run `npm install --omit=dev` in Terminal.
+- For the cron job, replace `~/nodevenv/bolupona/22/bin/node` with the full path that `command -v node` prints.
+- `touch tmp/restart.txt` restarts the app here too.
 
 ## No Terminal at all
 Use the ZIP. In **Setup Node.js App** press **Run NPM Install**, then copy `.env.example` to `.env` in File Manager and fill it in, with a `SETUP_TOKEN` of 16 or more characters and a long random `APP_SECRET`. Restart, open `https://bolupona.com/setup`, and enter the token. That page closes itself for good once it has finished.
