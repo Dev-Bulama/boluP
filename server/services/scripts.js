@@ -1,6 +1,6 @@
 const db = require('../db'); const settings = require('./settings');
 // Script code is never printed on these paths, whatever the record says.
-const BLOCKED = /^\/(admin|account|checkout|pay|setup|invoice|quote|cron)(\/|$)/;
+const BLOCKED = /^\/(admin|account|checkout|pay|setup|invoice|quote|cron)(\/|$)/i; // addresses match in any letter case, so this must too
 const PRESETS = {
   tawk: { label: 'Tawk.to', ask: 'Property ID / Widget ID (for example 64ab.../1h4...)', pattern: /^[\w]{10,40}\/[\w]{4,40}$/, domains: 'connect https://*.tawk.to\nconnect wss://*.tawk.to\nframe https://*.tawk.to\nimg https://*.tawk.to\nstyle https://*.tawk.to\nfont https://*.tawk.to\nmedia https://*.tawk.to', code: (i) => `<script>var Tawk_API=window.Tawk_API||{},Tawk_LoadStart=new Date();</script>\n<script async src="https://embed.tawk.to/${i}" crossorigin="*"></script>` },
   crisp: { label: 'Crisp', ask: 'Website ID', pattern: /^[\w-]{20,50}$/, domains: 'connect https://*.crisp.chat\nconnect wss://*.crisp.chat\nframe https://*.crisp.chat\nimg https://*.crisp.chat\nstyle https://client.crisp.chat\nfont https://client.crisp.chat\nmedia https://client.crisp.chat', code: (i) => `<script>window.$crisp=[];window.CRISP_WEBSITE_ID="${i}";</script>\n<script async src="https://client.crisp.chat/l.js"></script>` },
@@ -16,5 +16,5 @@ const KINDS = ['connect', 'frame', 'img', 'style', 'font', 'media'];
 const parseDomains = (text) => { const out = {}; for (const l of String(text || '').split(/\r?\n/)) { const [k, d] = l.trim().split(/\s+/); if (KINDS.includes(k) && /^(https|wss):\/\/(\*\.)?[a-z0-9.-]+(:\d+)?$/i.test(d || '')) (out[k] ||= []).push(d); } return out; };
 const merge = (list) => { const out = {}; for (const s of list) for (const [k, v] of Object.entries(parseDomains(s.domains))) out[k] = [...new Set([...(out[k] || []), ...v])]; return out; };
 const matches = (rule, pages, path) => { const hit = String(pages || '').split(/\r?\n/).map((p) => p.trim()).filter(Boolean).some((p) => (p.endsWith('*') ? path.startsWith(p.slice(0, -1)) : p === path)); return rule === 'include' ? hit : rule === 'exclude' ? !hit : true; };
-const activeFor = async (path) => { if (BLOCKED.test(path) || /\/login$/.test(path) || (await settings.get('scripts_disabled', false))) return []; return (await db('scripts').where('active', true).orderBy('position')).filter((s) => matches(s.page_rule, s.page_list, path)); };
+const activeFor = async (path) => { if (BLOCKED.test(path) || /\/login$/i.test(path) || (await settings.get('scripts_disabled', false))) return []; return (await db('scripts').where('active', true).orderBy('position')).filter((s) => matches(s.page_rule, s.page_list, path)); };
 module.exports = { activeFor, merge, parseDomains, PRESETS, KINDS, BLOCKED, matches };

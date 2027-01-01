@@ -19,7 +19,7 @@ site.use(require('./server/middleware/session'), sec.csrf, user.load, view.local
 site.use(async (req, res, next) => {
   const active = req.method === 'GET' ? await scripts.activeFor(req.path) : []; res.locals.scripts = active;
   res.setHeader('Content-Security-Policy', sec.policy(res.locals.nonce, scripts.merge(active)));
-  if (/^\/(admin|account|checkout|cart|pay|order|invoice|quote|booking|setup)/.test(req.path)) res.setHeader('Cache-Control', 'no-store'); next();
+  if (/^\/(admin|account|checkout|cart|pay|order|invoice|quote|booking|setup)/i.test(req.path)) res.setHeader('Cache-Control', 'no-store'); next();
 });
 site.use(system.router); site.use('/admin', require('./server/routes/admin')); site.use('/account', require('./server/routes/account')); site.use(require('./server/routes/shop')); site.use(require('./server/routes/site'));
 site.use(system.notFound); site.use(system.error);
