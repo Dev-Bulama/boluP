@@ -27,5 +27,5 @@ const stripe = {
 const manual = { label: 'Bank transfer', currencies: ['NGN', 'USD', 'GBP', 'EUR'], manual: true, ready: () => true };
 const sandbox = { label: 'Sandbox payment (development only)', currencies: ['NGN', 'USD', 'GBP', 'EUR'], ready: () => !config.production, async start({ payment, base }) { return { url: `${base}/pay/sandbox/${payment.ref}` }; } };
 const adapters = { paystack, flutterwave, stripe, manual, sandbox };
-const available = (s, currency) => Object.entries(adapters).filter(([k, a]) => (k === 'sandbox' ? !config.production : s[`pay_${k}`] ?? k === 'manual') && a.ready(s) && a.currencies.includes(currency)).map(([key, a]) => ({ key, label: a.label, manual: !!a.manual }));
+const available = (s, currency) => Object.entries(adapters).filter(([k, a]) => (k === 'sandbox' ? !config.production : s[`pay_${k}`] ?? k === 'manual') && a.ready(s) && a.currencies.includes(currency)).map(([key, a]) => ({ key, label: a.label, manual: !!a.manual })).sort((a, b) => a.manual - b.manual); // the quickest way to pay comes first
 module.exports = { adapters, available };
