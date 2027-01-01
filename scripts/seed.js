@@ -1,0 +1,2 @@
+const db = require('../server/db'); const { run } = require('../server/db/seeds');
+run({ email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD, log: console.log }).then((o) => { if (o.created) console.log('\nSign in at /admin/login. You will be asked to choose a new password.'); }).catch((e) => { console.error(`Seeding stopped: ${e.message}`); process.exitCode = 1; }).finally(() => db.destroy());
