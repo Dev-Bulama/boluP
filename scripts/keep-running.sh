@@ -8,6 +8,8 @@ healthy() { curl -s -m 8 --unix-socket "$sock" http://localhost/healthz 2>/dev/n
 mine() { p=$(cat $pidfile 2>/dev/null); [ -n "$p" ] && kill -0 "$p" 2>/dev/null && tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | grep -q 'app\.js'; }
 end() { if mine; then kill "$p"; for i in 1 2 3 4 5; do kill -0 "$p" 2>/dev/null || break; sleep 1; done; kill -9 "$p" 2>/dev/null; fi; rm -f "$sock" $pidfile; }
 if [ -e tmp/stopped ]; then end; exit 0; fi
+# The PHP file visitors come through follows the version in this folder.
+if [ -e tmp/direct ]; then root=$(cat tmp/direct); b="${root:-$HOME/public_html}/bolupona-bridge/index.php"; if [ -f "$b" ]; then sed "s#@SOCKET@#$sock#; s#@APP@#$PWD#" scripts/bridge.php > tmp/bridge.new && ! cmp -s tmp/bridge.new "$b" && cat tmp/bridge.new > "$b"; rm -f tmp/bridge.new; fi; fi
 if mine && [ ! tmp/restart.txt -nt $pidfile ]; then healthy && exit 0; sleep 3; healthy && exit 0; fi
 end; [ -f tmp/app.log ] && mv tmp/app.log tmp/app.log.old
 # Few threads, because shared servers count every thread against the account.

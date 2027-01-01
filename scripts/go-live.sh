@@ -40,13 +40,13 @@ X
 
 if [ "$1" = direct ]; then
   [ -z "$base" ] || stop "This way only works when the site is at the root of the domain."; re=$(echo "${host#www.}" | sed 's/\./\\./g')
-  bridge() { mkdir -p "$1" && sed "s#@SOCKET@#$sock#" scripts/bridge.php > "$1/index.php" && chmod 755 "$1" && chmod 644 "$1/index.php"; }
+  bridge() { mkdir -p "$1" && sed "s#@SOCKET@#$sock#; s#@APP@#$app#" scripts/bridge.php > "$1/index.php" && chmod 755 "$1" && chmod 644 "$1/index.php"; }
   echo "2. Starting BOLUPONA in the background"; rm -f tmp/stopped; bash scripts/keep-running.sh || { tail -5 tmp/app.log; quit; stop "It did not stay running. The old site was not changed."; }; echo "   Running"
   echo "3. Asking the web server whether it can pass visitors to it"; files=; t="bolupona-check-$RANDOM$RANDOM"; mkdir "$root/$t"; chmod 755 "$root/$t"; ln -s "$app/public" "$root/$t/files"; bridge "$root/$t/bolupona-bridge"
   printf 'RewriteEngine On\nRewriteRule ^healthz$ bolupona-bridge/index.php [L]\n' > "$root/$t/.htaccess"; chmod 644 "$root/$t/.htaccess"
   out=$(curl -skL -m 20 -w ' [status %{http_code}]' "$url/$t/healthz" 2>&1 | tr -d '\n'); [ "$(curl -skL -m 20 "$url/$t/files/brand/logo.svg" | cksum)" = "$(cksum < public/brand/logo.svg)" ] && files=1; rm -r "${root:?}/$t"
   case "$out" in *'"app":"ok"'*) ;; *) quit; echo; echo "RESULT: NO-WAY-THROUGH"; echo "The server did not pass the test visitor on. The old site was not changed."; echo "Answer: $(echo "$out" | sed 's/<[^>]*>/ /g' | tr -s ' ' | cut -c1-300)"; exit 5;; esac
-  echo "   Yes"; echo "4. Switching $root"; switch; phplines; bridge "$root/bolupona-bridge"; touch tmp/direct
+  echo "   Yes"; echo "4. Switching $root"; switch; phplines; bridge "$root/bolupona-bridge"; echo "$root" > tmp/direct
   { echo "# BOLUPONA. The files that were here are in $keep"
     echo "# File uploads: PHP must hand them on untouched."; printf '<IfModule mod_headers.c>\n  <If "%%{HTTP_HOST} == \x27%s\x27">\n    RequestHeader edit Content-Type "^multipart/form-data" "application/x-bolupona-upload"\n  </If>\n</IfModule>\n' "$host"
     echo "RewriteEngine On"; echo "# Only this domain: other websites in folders here carry on as before."; echo "RewriteCond %{HTTP_HOST} !^(www\\.)?$re(:[0-9]+)?\$ [NC]"; [ -f "$keep/.htaccess" ] && grep -q '^RewriteRule \. /index.php' "$keep/.htaccess" && { echo "RewriteCond %{REQUEST_FILENAME} !-f"; echo "RewriteCond %{REQUEST_FILENAME} !-d"; echo "RewriteRule . /index.php [L]"; echo "RewriteCond %{HTTP_HOST} !^(www\\.)?$re(:[0-9]+)?\$ [NC]"; }; echo "RewriteRule ^ - [L]"; echo 'RewriteRule ^\.well-known/ - [L]'
