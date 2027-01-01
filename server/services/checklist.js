@@ -1,0 +1,13 @@
+const db = require('../db'); const settings = require('./settings');
+// What still stands between this installation and a confident launch.
+module.exports = async () => {
+  const s = await settings.load(); const out = []; const add = (ok, label, url, detail) => { if (!ok) out.push({ label, url, detail }); };
+  for (const [k, label] of [['contact_email', 'Public email address'], ['contact_phone', 'Phone number'], ['whatsapp', 'WhatsApp number'], ['address', 'Studio address'], ['hours', 'Opening hours'], ['founder', 'Founder’s name'], ['founded', 'Founding year']]) add(s[k], label, '/admin/settings/brand', 'Hidden on the site until you add it.');
+  add((s.social || []).some((x) => x.url), 'Social links', '/admin/appearance', 'Hidden on the site until you add them.'); add(s.map_lat && s.map_lng, 'Map location', '/admin/settings/brand', 'The map stays hidden until you add coordinates.');
+  add(s.smtp_host || process.env.SMTP_HOST, 'Email server', '/admin/settings/email', 'Messages wait in a queue until this is set.'); const sup = ['paystack', 'flutterwave', 'stripe'].some((p) => s[`pay_${p}`] && s[`${p}_secret`]); add(sup, 'Online payment provider', '/admin/settings/payments', 'Only bank transfer is offered until you add keys.'); add(s.bank_details, 'Bank transfer details', '/admin/settings/payments', 'Clients choosing bank transfer need these.');
+  const [e] = await db('equipment').count('* as n'); add(e.n, 'Equipment list', '/admin/content/equipment', 'Hidden on the site until you add real items.'); add(!!(await db('gallery').first('id')), 'Studio photographs', '/admin/content/gallery', 'Hidden on the site until you add them.');
+  const un = await db('prices').where('confirmed', false).select('owner_type', 'owner_id').groupBy('owner_type', 'owner_id'); const MAP = { service: ['services', 'name'], package: ['packages', 'name'], addon: ['addons', 'name'], workshop: ['workshops', 'title'], product: ['products', 'title'] };
+  for (const [type, [table, col]] of Object.entries(MAP)) { const ids = un.filter((x) => x.owner_type === type).map((x) => x.owner_id); if (ids.length) for (const r of await db(table).whereIn('id', ids).select('id', `${col} as t`)) out.push({ label: `Confirm price: ${r.t}`, url: `/admin/content/${table}/${r.id}`, detail: 'This is a starter price.', price: true }); }
+  for (const p of await db('pages').whereNotNull('review_note').whereNull('deleted_at')) out.push({ label: `${p.title}: ${p.review_note}`, url: `/admin/pages/${p.id}`, detail: 'Clear the note on the page once it is done.' });
+  const [smp] = await db('bookings').where('is_sample', true).count('* as n'); add(!smp.n, 'Sample entries are loaded', '/admin', 'Remove them with "npm run seed:demo:clear".'); return out;
+};

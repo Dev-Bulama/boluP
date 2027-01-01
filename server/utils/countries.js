@@ -1,0 +1,2 @@
+const codes = 'NG GH KE ZA CM BJ TG CI SN GM SL LR ET UG TZ RW ZM ZW BW NA MZ AO CD EG MA TN DZ GB IE US CA JM TT BB BS FR DE NL BE ES PT IT CH AT SE NO DK FI PL CZ HU RO GR TR UA IL AE SA QA KW BH OM JO IN PK BD LK NP CN HK TW JP KR SG MY ID PH TH VN AU NZ FJ BR AR CL CO PE MX UY EC CR PA DO GP MQ HT MT CY LU IS EE LV LT HR SI SK RS BG MU SC MG MW NE ML BF GN GA CG TD SD SS SO DJ ER LS SZ CV GW GQ ST'.split(' ');
+const names = new Intl.DisplayNames(['en'], { type: 'region' }); module.exports = codes.map((c) => [c, names.of(c)]).sort((a, b) => a[1].localeCompare(b[1]));

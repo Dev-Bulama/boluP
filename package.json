@@ -1,0 +1,68 @@
+{
+  "name": "bolupona",
+  "version": "1.0.0",
+  "description": "BOLUPONA: a playable music studio website, booking system and CMS",
+  "private": true,
+  "main": "app.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "build": "node scripts/build.js",
+    "migrate": "node scripts/migrate.js",
+    "seed": "node scripts/seed.js",
+    "seed:demo": "node scripts/seed-demo.js",
+    "seed:demo:clear": "node scripts/seed-demo.js --clear",
+    "setup": "node scripts/migrate.js && node scripts/seed.js",
+    "cron": "node scripts/cron.js",
+    "audio": "node scripts/generate-demo-audio.js",
+    "logo": "node scripts/generate-icons.js",
+    "test": "node --test --test-concurrency=1 tests/unit/*.test.js tests/integration/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:integration": "node --test --test-concurrency=1 tests/integration/*.test.js",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.js",
+    "crawl": "node scripts/crawl.js",
+    "a11y": "node scripts/a11y.js",
+    "shots": "node scripts/shots.js",
+    "shots:all": "node scripts/shots.js --all",
+    "package": "node scripts/package.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "file-type": "^22.4.0",
+    "helmet": "^9.0.0",
+    "knex": "^3.3.0",
+    "luxon": "^3.7.2",
+    "multer": "^2.5.0",
+    "mysql2": "^3.27.0",
+    "nodemailer": "^11.4.1",
+    "otplib": "^13.6.0",
+    "pdfkit": "^0.21.0",
+    "qrcode": "^1.5.4",
+    "sanitize-html": "^2.19.0",
+    "zod": "^4.6.7"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/hanken-grotesk": "^6.0.2",
+    "@fontsource-variable/league-gothic": "^6.0.2",
+    "@tiptap/core": "^3.35.4",
+    "@tiptap/starter-kit": "^3.35.4",
+    "archiver": "^8.0.0",
+    "esbuild": "^0.28.2",
+    "gsap": "^3.15.1",
+    "lighthouse": "^13.9.1",
+    "subset-font": "^2.10.0",
+    "three": "^0.188.0"
+  }
+}
