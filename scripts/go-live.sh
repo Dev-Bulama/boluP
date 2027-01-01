@@ -37,15 +37,19 @@ case "$out" in
 esac
 
 echo "3. Switching $root"; mkdir "$keep" && chmod 700 "$keep" || stop "Could not create $keep"; for f in $list; do [ -e "$root/$f" ] && mv "$root/$f" "$keep/$f"; done
+# Other websites often live in folders inside this one and inherit this file, so the server's PHP lines are kept
+# and only the old site's own files are closed: those directly in this folder and in wp- folders.
+php=""; [ -f "$keep/.htaccess" ] && php=$(awk '/^# *(php -- )?BEGIN cPanel-generated/{k=1} k{print} /^# *(php -- )?END cPanel-generated/{k=0;next} !k && /^[ \t]*(AddHandler|AddType)[ \t].*httpd.*php/{print}' "$keep/.htaccess")
 cat > "$root/.htaccess" <<X
 # BOLUPONA. The files that were here are in $keep
 <IfModule mod_passenger.c>
   PassengerEnabled on
 </IfModule>
+$php
 # The old site stays private while it is switched off.
-<FilesMatch "\.(php\d?|phtml|sql|log|ini|bak)$">
+<If "%{REQUEST_FILENAME} =~ m#^$root/(wp-[^/]+/.*|[^/]+)\.(php[0-9]?|phtml|sql|log|ini|bak)\$#">
   Require all denied
-</FilesMatch>
+</If>
 X
 chmod 644 "$root/.htaccess"; mkdir -p tmp; touch tmp/restart.txt
 

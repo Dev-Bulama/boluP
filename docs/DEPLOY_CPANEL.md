@@ -175,7 +175,7 @@ The web server also needs Passenger and its own Node.js. Passenger does not acce
 This copy does not update itself: repeat the download now and then for security fixes.
 
 ### The old site still shows
-After `npm run setup`, run this. It tests the app, checks whether the web server can run it, and only then switches the domain over. If the test fails it puts the old site back. Nothing is deleted.
+After `npm run setup`, run this. It tests the app, checks whether the web server can run it, and only then switches the domain over. If the test fails it puts the old site back. Nothing is deleted, and other websites kept in folders inside `public_html` carry on working.
 
 ```bash
 cd ~/bolupona && bash scripts/go-live.sh
