@@ -170,13 +170,18 @@ cd ~ && f=$(curl -fsSL https://nodejs.org/dist/latest-v22.x/SHASUMS256.txt | gre
 export PATH=~/node22/bin:$PATH; cd ~/bolupona
 ```
 
-After `npm run setup`, tell the web server to use the same copy. This only works where the host runs Passenger and allows the setting in `.htaccess`. Change `public_html` if your domain uses another folder.
+The web server also needs Passenger and its own Node.js. Passenger does not accept a Node.js path in `.htaccess`, so only the host can add these: ask for `ea-nodejs22` and `ea-apache24-mod-passenger`.
+
+This copy does not update itself: repeat the download now and then for security fixes.
+
+### The old site still shows
+After `npm run setup`, run this. It tests the app, checks whether the web server can run it, and only then switches the domain over. If the test fails it puts the old site back. Nothing is deleted.
 
 ```bash
-cd ~/public_html && { [ -f .htaccess ] && cp -p .htaccess ".htaccess.before-node-$(date +%s)" || touch .htaccess; } && { grep -q PassengerNodejs .htaccess || printf '\n<IfModule mod_passenger.c>\n  PassengerNodejs %s/node22/bin/node\n</IfModule>\n' "$HOME" >> .htaccess; } && tail -4 .htaccess && touch ~/bolupona/tmp/restart.txt
+cd ~/bolupona && bash scripts/go-live.sh
 ```
 
-If the site then shows a 500 error, remove those three lines and ask the host to install `ea-nodejs22`. This copy does not update itself: repeat the download now and then for security fixes.
+To return to the old site: `bash scripts/go-live.sh undo`. If it says there is nothing to put back, the old files never moved: switch the app off in Application Manager instead.
 
 ## No Terminal at all
 Use the ZIP. In **Setup Node.js App** press **Run NPM Install**, then copy `.env.example` to `.env` in File Manager and fill it in, with a `SETUP_TOKEN` of 16 or more characters and a long random `APP_SECRET`. Restart, open `https://bolupona.com/setup`, and enter the token. That page closes itself for good once it has finished.
