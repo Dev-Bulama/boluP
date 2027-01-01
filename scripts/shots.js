@@ -2,11 +2,13 @@
 //   npm run shots -- --page=home          one page (part of a name works too)
 //   npm run shots:all                     everything, then the gallery
 //   npm run shots -- --videos             the three short films
+//   npm run a11y                          axe on every page and state, phone and desktop, nothing saved
+//   npm run fit                           every page at nine more widths, looking for sideways scrolling, nothing saved
 // Needs a running site (SHOTS_URL, default http://127.0.0.1:PORT), sample data, and for the signed-in pages
 // DEMO_PASSWORD (clients) plus SHOTS_ADMIN_EMAIL / SHOTS_ADMIN_PASSWORD (an owner who has already set a password).
 const fs = require('fs'); const path = require('path'); const { chromium } = require('playwright'); const config = require('../server/config'); const db = require('../server/db');
 const arg = (k) => { const a = process.argv.find((x) => x === `--${k}` || x.startsWith(`--${k}=`)); return a ? a.split('=').slice(1).join('=') || true : null; };
-const BASE = (process.env.SHOTS_URL || `http://127.0.0.1:${config.port || 3000}`).replace(/\/$/, ''); const OUT = path.join(config.root, 'docs/screenshots'); const SIZES = [[390, 844], [768, 1024], [1440, 900]];
+const BASE = (process.env.SHOTS_URL || `http://127.0.0.1:${config.port || 3000}`).replace(/\/$/, ''); const OUT = path.join(config.root, 'docs/screenshots'); const SIZES = [[390, 844], [768, 1024], [1440, 900]]; const FIT = [[320, 640], [360, 740], [430, 932], [844, 390], [1024, 768], [1280, 800], [1920, 1080], [2560, 1440]];
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'];
 let sharp = null; try { sharp = require('sharp'); } catch { /* optional: files are then larger */ }
 const save = async (buf, file) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, sharp ? await sharp(buf).png({ palette: true, quality: 72, effort: 4 }).toBuffer() : buf); };
@@ -49,6 +51,10 @@ const shoot = async (browser, x, [w, h], problems) => {
   try {
     await g.goto(x.url, { waitUntil: 'load' }); await settle(g); if (x.act) { await x.act(g); await wait(300); if (!x.screen) await settle(g); } if (x.chat) await wait(600);
     const over = await g.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 1) note(`scrolls sideways by ${over}px`); const blank = await g.evaluate(() => [...document.images].filter((i) => i.complete && !i.naturalWidth && i.getAttribute('src')).map((i) => i.src)); if (blank.length) note(`missing image ${blank[0]}`);
+    if (arg('axe')) { const { AxeBuilder } = require('@axe-core/playwright'); const r = await new AxeBuilder({ page: g }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).exclude('#demo-chat').exclude('[data-preview]') // the preview frame holds a public page, checked on its own
+      .analyze(); for (const v of r.violations) note(`${v.impact}: ${v.id}, ${v.nodes.length}x, ${v.nodes.slice(0, 2).map((n) => `${n.target.join(' ')} ${(n.any[0]?.message || n.all[0]?.message || '').slice(0, 130)}`).join(' | ')}`); }
+    if (arg('fit')) for (const [fw, fh] of FIT) { await g.setViewportSize({ width: fw, height: fh }); await wait(120); const r = await g.evaluate(() => { const by = document.documentElement.scrollWidth - innerWidth; if (by <= 1) return null; const e = [...document.querySelectorAll('body *')].find((n) => n.getBoundingClientRect().right > innerWidth + 1 && n.clientWidth); return `${by}px, near <${e?.tagName.toLowerCase()} class="${e?.className}">`; }); if (r) note(`at ${fw}x${fh} scrolls sideways by ${r}`); }
+    if (arg('axe') || arg('fit')) return;
     if (x.as === 'admin' && !x.screen) await g.addStyleTag({ content: '#a-nav{position:static!important;height:auto!important;max-height:none!important}.savebar{position:static!important}' }); // a tall capture would otherwise show the fixed bars half way down
     const base = path.join(OUT, x.phase, `${x.nn}-${x.name}--${w}`); if (x.phase !== P.cms && !x.act) await save(await g.screenshot(), `${base}-first.png`); await save(await g.screenshot({ fullPage: !x.screen }), `${base}.png`);
   } catch (e) { note(`FAILED ${e.message.split('\n')[0]}`); } finally { await c.close(); }
@@ -67,9 +73,9 @@ const videos = async (browser) => {
   try {
     if (arg('videos')) { await videos(browser); gallery(); return; } if (arg('gallery')) { gallery(); return; }
     const want = arg('page'); const all = await list(); const pages = arg('all') ? all : all.filter((x) => want && x.name.includes(want)); if (!pages.length) { console.log(`Choose a page with --page=name, or --all. Pages: ${all.map((x) => x.name).join(', ')}`); return; }
-    const sizes = arg('width') ? SIZES.filter(([w]) => w === Number(arg('width'))) : SIZES; const run = async (jobs, n) => { const q = [...jobs]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) { const [x, s] = q.shift(); await shoot(browser, x, s, problems); } })); }; const jobs = (f) => pages.filter(f).flatMap((x) => sizes.filter(([w]) => !x.only || x.only.includes(w)).map((s) => [x, s]));
+    const base = arg('fit') ? [SIZES[2]] : arg('axe') ? [SIZES[0], SIZES[2]] : SIZES; const sizes = arg('width') ? base.filter(([w]) => String(arg('width')).split(',').includes(String(w))) : base; const run = async (jobs, n) => { const q = [...jobs]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) { const [x, s] = q.shift(); await shoot(browser, x, s, problems); } })); }; const jobs = (f) => pages.filter(f).flatMap((x) => sizes.filter(([w]) => !x.only || x.only.includes(w)).map((s) => [x, s]));
     await run(jobs((x) => !x.chat), Number(process.env.SHOTS_WORKERS || 4));
     if (pages.some((x) => x.chat)) { [chatId] = await db('scripts').insert({ name: 'Screenshot chat', type: 'chatbot', preset: 'custom', code: '<div id="demo-chat" style="position:fixed;right:16px;bottom:16px;width:60px;height:60px;border-radius:50%;background:#222324;color:#F6F4EE;display:grid;place-items:center;font:600 15px system-ui;z-index:60">Chat</div>', placement: 'body_end', page_rule: 'all', consent: 'functional', active: true }); await run(jobs((x) => x.chat), 2); }
-    gallery(); console.log(`${jobs(() => true).length} captures in docs/screenshots. ${problems.length ? `Problems:\n- ${problems.join('\n- ')}` : 'No problems found.'}`); if (problems.length) process.exitCode = 1;
+    const quiet = arg('axe') || arg('fit'); if (!quiet) gallery(); console.log(`${jobs(() => true).length} ${quiet ? 'checks.' : 'captures in docs/screenshots.'} ${problems.length ? `Problems:\n- ${problems.join('\n- ')}` : 'No problems found.'}`); if (problems.length) process.exitCode = 1;
   } finally { if (chatId) await db('scripts').where({ id: chatId }).del(); await browser.close(); }
 })().catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(() => db.destroy());

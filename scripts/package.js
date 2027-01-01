@@ -1,0 +1,23 @@
+// Builds release/bolupona-cpanel.zip, then proves it: unpacks it in a clean folder, installs production packages only, and starts it.
+//   npm run package                 build, pack and verify
+//   npm run package -- --no-verify  only pack
+// With a spare EMPTY database in VERIFY_DB_NAME (its name must contain "test"), it also runs the real setup and opens the home page.
+const fs = require('fs'); const os = require('os'); const path = require('path'); const net = require('net'); const { execFileSync, spawn } = require('child_process');
+const root = path.join(__dirname, '..'); const out = path.join(root, 'release/bolupona-cpanel.zip');
+const KEEP = ['app.js', 'package.json', 'package-lock.json', '.env.example', 'README.md', 'server', 'views', 'public', 'brand', 'docs/DEPLOY_CPANEL.md', 'docs/LICENSES.md', 'docs/CONTENT_TO_CONFIRM.md']; const SCRIPTS = ['migrate.js', 'seed.js', 'cron.js', 'generate-store-files.js', 'lib'];
+const freePort = () => new Promise((ok) => { const s = net.createServer().listen(0, () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+(async () => {
+  if (!fs.existsSync(path.join(root, 'node_modules/esbuild'))) throw new Error('Run "npm install" first: the build tools are needed here, though not on the server.'); execFileSync(process.execPath, ['scripts/build.js'], { cwd: root, stdio: 'inherit' });
+  fs.mkdirSync(path.dirname(out), { recursive: true }); fs.rmSync(out, { force: true }); const { ZipArchive } = await import('archiver'); const zip = new ZipArchive({ zlib: { level: 9 } }); const file = fs.createWriteStream(out); const done = new Promise((ok, no) => { file.on('close', ok); zip.on('error', no); }); zip.pipe(file);
+  const clean = (e) => (/(^|\/)(\.env$|\.DS_Store|.*\.map$|.*\.log$)/.test(e.name) ? false : e); for (const k of [...KEEP, ...SCRIPTS.map((x) => `scripts/${x}`)]) { const p = path.join(root, k); if (!fs.existsSync(p)) throw new Error(`Missing ${k}`); if (fs.statSync(p).isDirectory()) zip.directory(p, k, clean); else zip.file(p, { name: k }); } zip.append('', { name: 'tmp/restart.txt' }); await zip.finalize(); await done;
+  console.log(`release/bolupona-cpanel.zip, ${(fs.statSync(out).size / 1048576).toFixed(1)} MB`); if (process.argv.includes('--no-verify')) return;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bolupona-release-')); let app;
+  try {
+    execFileSync('unzip', ['-q', out, '-d', dir]); const bad = execFileSync('find', [dir, '-name', '.env', '-o', '-name', 'node_modules', '-o', '-name', 'tests', '-o', '-name', 'BRIEF.md']).toString().trim(); if (bad) throw new Error(`These must not ship:\n${bad}`);
+    execFileSync('npm', ['install', '--omit=dev', '--no-audit', '--no-fund'], { cwd: dir, stdio: 'inherit' }); if (fs.existsSync(path.join(dir, 'node_modules/esbuild'))) throw new Error('Development packages were installed');
+    const name = process.env.VERIFY_DB_NAME; if (name && !/test/.test(name)) throw new Error('VERIFY_DB_NAME must contain "test"'); const port = await freePort(); const env = { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: 'production', PORT: String(port), APP_URL: 'https://example.test', APP_SECRET: require('crypto').randomBytes(48).toString('hex'), STORAGE_DIR: path.join(dir, 'outside-storage'), DB_HOST: process.env.DB_HOST || '127.0.0.1', DB_NAME: name || 'none', DB_USER: process.env.DB_USER || 'none', DB_PASSWORD: process.env.DB_PASSWORD || 'none', ADMIN_EMAIL: 'owner@example.test', ADMIN_PASSWORD: require('crypto').randomBytes(12).toString('base64url') };
+    if (name) execFileSync('npm', ['run', 'setup'], { cwd: dir, env, stdio: 'inherit' }); app = spawn(process.execPath, ['app.js'], { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'] }); let log = ''; app.stdout.on('data', (x) => { log += x; }); app.stderr.on('data', (x) => { log += x; });
+    let r; for (let i = 0; i < 40 && !r; i++) { await new Promise((ok) => setTimeout(ok, 250)); r = await fetch(`http://127.0.0.1:${port}/healthz`).catch(() => null); } if (!r) throw new Error(`The unpacked copy did not start:\n${log}`); console.log('healthz:', r.status, await r.text());
+    if (name) for (const [u, want] of [['/', /BOLUPONA/], ['/services', /mix/i], ['/admin/login', /password/i]]) { const x = await fetch(`http://127.0.0.1:${port}${u}`, { headers: { 'x-forwarded-proto': 'https' } }); if (x.status !== 200 || !want.test(await x.text())) throw new Error(`${u} answered ${x.status}\n${log}`); console.log(`${u}: 200`); } else console.log('It starts with production packages only. Set VERIFY_DB_NAME to test the full setup too.');
+  } finally { app?.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
+})().catch((e) => { console.error(e.message); process.exitCode = 1; });

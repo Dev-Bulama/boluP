@@ -24,10 +24,11 @@
     "test:integration": "node --test --test-concurrency=1 tests/integration/*.test.js",
     "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.js",
     "crawl": "node scripts/crawl.js",
-    "a11y": "node scripts/a11y.js",
+    "a11y": "node scripts/shots.js --all --axe",
     "shots": "node scripts/shots.js",
     "shots:all": "node scripts/shots.js --all",
-    "package": "node scripts/package.js"
+    "package": "node scripts/package.js",
+    "fit": "node scripts/shots.js --all --fit"
   },
   "dependencies": {
     "archiver": "^8.0.0",
