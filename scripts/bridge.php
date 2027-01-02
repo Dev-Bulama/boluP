@@ -20,11 +20,12 @@ elseif ($length !== '' && $length > 0) {
   curl_setopt_array($c, [CURLOPT_UPLOAD => true, CURLOPT_INFILESIZE => $size, CURLOPT_READFUNCTION => function ($c, $f, $n) use ($in) { return (string) fread($in, $n); }, CURLOPT_CUSTOMREQUEST => $method]);
 }
 curl_setopt($c, CURLOPT_HTTPHEADER, $send);
-// When the app is not running, the first visitor starts it and waits a moment, so the site does not depend on cron.
-$app = '@APP@'; $until = microtime(true) + 20; $woken = false;
+// When the app is not running, the first visitor starts it, so the site does not depend on cron. Waits are short, because
+// every waiting visitor uses one of the account's few processes.
+$app = '@APP@'; $until = microtime(true) + 6; $woken = false;
 while (curl_exec($c) === false && !headers_sent() && curl_getinfo($c, CURLINFO_RESPONSE_CODE) == 0) {
   $off = array_map('trim', explode(',', (string) ini_get('disable_functions')));
-  if (!$woken && !file_exists("$app/tmp/stopped") && function_exists('exec') && !in_array('exec', $off, true)) { @exec('bash ' . escapeshellarg("$app/scripts/keep-running.sh") . ' > /dev/null 2>&1 &'); }
-  $woken = true; if (microtime(true) > $until) { http_response_code(503); header('Retry-After: 20'); header('Refresh: 15'); header('Content-Type: text/plain; charset=utf-8'); echo 'BOLUPONA is starting. This page will refresh by itself.'; break; }
+  if (!$woken && time() - (int) @filemtime("$app/tmp/woken") > 15 && !file_exists("$app/tmp/stopped") && function_exists('exec') && !in_array('exec', $off, true)) { @touch("$app/tmp/woken"); @exec('setsid bash ' . escapeshellarg("$app/scripts/keep-running.sh") . ' visitor > /dev/null 2>&1 < /dev/null &'); }
+  $woken = true; if (microtime(true) > $until) { http_response_code(503); header('Retry-After: 20'); header('Refresh: 8'); header('Content-Type: text/plain; charset=utf-8'); echo 'BOLUPONA is starting. This page will refresh by itself.'; break; }
   usleep(500000); if (isset($in)) rewind($in);
 }

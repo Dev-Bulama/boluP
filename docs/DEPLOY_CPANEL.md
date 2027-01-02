@@ -158,6 +158,12 @@ A copy of the database is made every day in `~/bolupona-storage/backups`, and se
 To restore, open **phpMyAdmin**, choose the database, press **Import** and select the `.sql.gz` file as it is. Put the media back by extracting it into `~/bolupona-storage`. Keep the same `APP_SECRET`, or saved payment and email passwords cannot be read.
 
 ## When something goes wrong
+This says what is happening on the server and starts the site if it is down:
+
+```bash
+bash scripts/doctor.sh
+```
+
 
 | What you see | What to do |
 |---|---|
